@@ -86,9 +86,29 @@ router.get("/", async (req, res) => {
     res.status(500).json({ error: "Failed to get all orders" });
   }
 });
+// ✅ Update order status (Admin)
+router.put("/:id/status", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { deliveryStatus, paymentStatus } = req.body;
 
-// Update status (Admin) — you'll need to implement
-// router.put("/:id/status", async (req, res) => { ... });
+    // Find order by ID
+    const order = await Order.findById(id);
+    if (!order) return res.status(404).json({ error: "Order not found" });
+
+    // Update only provided fields
+    if (deliveryStatus) order.deliveryStatus = deliveryStatus;
+    if (paymentStatus) order.paymentStatus = paymentStatus;
+
+    await order.save();
+
+    res.json({ message: "✅ Order status updated successfully", order });
+  } catch (err) {
+    console.error("❌ Update status error:", err);
+    res.status(500).json({ error: "Failed to update order status" });
+  }
+});
+
 
 // ✅ Export the router
 module.exports = router;
